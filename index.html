@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>حسابات المحل الأسبوعية</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 860px; margin: 0 auto; }
+    header {
+      background: var(--primary); color: #fff; padding: 16px 18px; border-radius: 14px;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header small { color: #cbd5e1; display: block; margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 0; border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+      font-size: 0.9rem; background: var(--accent); color: #fff;
+    }
+    button.secondary { background: #334155; color: #fff; }
+    button.light { background: var(--border); color: var(--text); }
+    button.danger { background: var(--red-bg); color: var(--red); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    .summary-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; font-weight: 700;
+    }
+    .worker-row {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .worker-top { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+    .days-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .day-btn {
+      border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; background: #fff;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .day-btn .d-name { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .circle {
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; font-size: 0.95rem;
+    }
+    .st-0 .circle { background: #e2e8f0; color: #475569; }
+    .st-1 .circle { background: var(--green-bg); color: var(--green); border: 2px solid var(--green); }
+    .st-05 .circle { background: var(--amber-bg); color: var(--amber); border: 2px solid var(--amber); }
+    .list-row {
+      display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-bottom: 8px; align-items: center;
+    }
+    .partners-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .partner-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #f8fafc; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi small { color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
+    th { background: #f8fafc; }
+    @media print {
+      .actions, button, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>حسابات المحل الأسبوعية</h1>
+      <small>يبدأ الأسبوع الجمعة • حفظ تلقائي محلي</small>
+    </div>
+    <div class="actions">
+      <button onclick="newWeek()">أسبوع جديد</button>
+      <button class="secondary" onclick="saveToHistory()">حفظ في السجل</button>
+      <button class="light" onclick="window.print()">طباعة</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1) المبيعات وقراءة المولد</h2>
+    <div class="grid">
+      <div>
+        <label>إجمالي البيع</label>
+        <input type="number" step="0.01" id="sales" oninput="recalc()" />
+      </div>
+      <div>
+        <label>قراءة الساعة السابقة</label>
+        <input type="number" step="0.01" id="meterPrev" oninput="recalc()" />
+      </div>
+      <div>
+        <label>قراءة الساعة الآن</label>
+        <input type="number" step="0.01" id="meterNow" oninput="recalc()" />
+      </div>
+      <div>
+        <label>سعر الكيلو (افتراضي 32)</label>
+        <input type="number" step="0.01" id="rate" oninput="recalc()" />
+      </div>
+    </div>
+    <div class="summary-box">
+      <span>الفرق: <strong id="meterDiff">0</strong> ك.و</span>
+      <span>مصروف المولد: <strong id="genCost">0</strong></span>
+      <label class="no-print" style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+        <input type="checkbox" id="roundGen" onchange="recalc()" style="width:auto;" />
+        تقريب المولد لأقرب عدد صحيح
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2) أجرة العمال (اضغط اليوم: ✕ غياب • ✓ يوم • ½ نصف يوم)</h2>
+    <div id="workersList"></div>
+    <button class="light no-print" onclick="addWorker()">+ إضافة عامل</button>
+    <div class="summary-box">
+      <span>إجمالي أجرة العمال: <strong id="workersTotal">0</strong></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3) مصاريف المحل</h2>
+    <div id="expensesList"></div>
+    <button class="light no-print" onclick="addExpense()">+ إضافة مصروف</button>
+    <div class="summary-box">
+      <span>إجمالي مصاريف المحل: <strong id="expensesTotal">0</strong></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4) توزيع الأرباح والسلف</h2>
+    <div class="kpi-grid" style="margin-bottom:12px;">
+      <div class="kpi"><small>الباقي للتوزيع</small><strong id="remainingProfit">0</strong></div>
+      <div class="kpi"><small>حصة كل شريك قبل السلف</small><strong id="shareEach">0</strong></div>
+    </div>
+    <div class="partners-grid">
+      <div class="partner-card">
+        <h3>عبد</h3>
+        <label>سلفة عبد</label>
+        <input type="number" step="0.01" id="advanceAbd" oninput="recalc()" />
+        <div class="summary-box"><span>الصافي لعبد: <strong id="netAbd">0</strong></span></div>
+      </div>
+      <div class="partner-card">
+        <h3>أبويا</h3>
+        <label>سلفة أبويا</label>
+        <input type="number" step="0.01" id="advanceDad" oninput="recalc()" />
+        <div class="summary-box"><span>الصافي لأبويا: <strong id="netDad">0</strong></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card no-print">
+    <h2>5) سجل الأسابيع السابقة</h2>
+    <div style="overflow:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>البيع</th>
+            <th>المولد</th>
+            <th>العمال</th>
+            <th>المصاريف</th>
+            <th>الباقي</th>
+            <th>صافي عبد</th>
+            <th>صافي أبويا</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  const DAYS = ['الجمعة', 'السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+  const KEY_DRAFT = 'shop_calc_draft_v1';
+  const KEY_HIST = 'shop_calc_hist_v1';
+
+  const defaultState = () => ({
+    sales: 166,
+    meterPrev: 33.6,
+    meterNow: 35.4,
+    rate: 32,
+    roundGen: true,
+    workers: [
+      { name: 'مصطفى', wage: 20, days: [1, 1, 1, 1, 0, 0, 0] }
+    ],
+    expenses: [],
+    advanceAbd: 10,
+    advanceDad: 8
+  });
+
+  let state = loadDraft();
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(KEY_DRAFT);
+      return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveDraft() {
+    localStorage.setItem(KEY_DRAFT, JSON.stringify(state));
+  }
+
+  function fmt(n) {
+    const num = Number(n) || 0;
+    return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  function cycleDay(wIdx, dIdx) {
+    const cur = state.workers[wIdx].days[dIdx] || 0;
+    state.workers[wIdx].days[dIdx] = cur === 0 ? 1 : cur === 1 ? 0.5 : 0;
+    renderWorkers();
+    recalc();
+  }
+
+  function addWorker() {
+    state.workers.push({ name: '', wage: 0, days: [0, 0, 0, 0, 0, 0, 0] });
+    renderWorkers();
+    recalc();
+  }
+
+  function removeWorker(idx) {
+    state.workers.splice(idx, 1);
+    renderWorkers();
+    recalc();
+  }
+
+  function addExpense() {
+    state.expenses.push({ title: '', amount: 0 });
+    renderExpenses();
+    recalc();
+  }
+
+  function removeExpense(idx) {
+    state.expenses.splice(idx, 1);
+    renderExpenses();
+    recalc();
+  }
+
+  function renderWorkers() {
+    const wrap = document.getElementById('workersList');
+    wrap.innerHTML = '';
+    state.workers.forEach((w, wIdx) => {
+      const daysCount = (w.days || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      const total = daysCount * (Number(w.wage) || 0);
+      const row = document.createElement('div');
+      row.className = 'worker-row';
+      row.innerHTML = `
+        <div class="worker-top">
+          <div>
+            <label>اسم العامل</label>
+            <input type="text" value="${w.name || ''}" oninput="state.workers[${wIdx}].name=this.value;saveDraft();" />
+          </div>
+          <div>
+            <label>اليومية</label>
+            <input type="number" step="0.01" value="${w.wage ?? 0}" oninput="state.workers[${wIdx}].wage=Number(this.value)||0;recalc();" />
+          </div>
+          <button class="danger" onclick="removeWorker(${wIdx})">حذف</button>
+        </div>
+        <div class="days-bar">
+          ${DAYS.map((d, dIdx) => {
+            const val = w.days[dIdx] || 0;
+            const cls = val === 1 ? 'st-1' : val === 0.5 ? 'st-05' : 'st-0';
+            const sym = val === 1 ? '✓' : val === 0.5 ? '½' : '✕';
+            return `<button type="button" class="day-btn ${cls}" onclick="cycleDay(${wIdx},${dIdx})">
+              <span class="d-name">${d}</span>
+              <span class="circle">${sym}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="summary-box">
+          <span>أيام الدوام: <strong>${fmt(daysCount)}</strong></span>
+          <span>الأجرة: <strong>${fmt(total)}</strong></span>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderExpenses() {
+    const wrap = document.getElementById('expensesList');
+    wrap.innerHTML = '';
+    state.expenses.forEach((e, idx) => {
+      const div = document.createElement('div');
+      div.className = 'list-row';
+      div.innerHTML = `
+        <input type="text" placeholder="بيان المصروف" value="${e.title || ''}" oninput="state.expenses[${idx}].title=this.value;saveDraft();" />
+        <input type="number" step="0.01" value="${e.amount ?? 0}" oninput="state.expenses[${idx}].amount=Number(this.value)||0;recalc();" />
+        <button class="danger" onclick="removeExpense(${idx})">حذف</button>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  function recalc() {
+    state.sales = Number(document.getElementById('sales').value) || 0;
+    state.meterPrev = Number(document.getElementById('meterPrev').value) || 0;
+    state.meterNow = Number(document.getElementById('meterNow').value) || 0;
+    state.rate = Number(document.getElementById('rate').value) || 0;
+    state.roundGen = document.getElementById('roundGen').checked;
+    state.advanceAbd = Number(document.getElementById('advanceAbd').value) || 0;
+    state.advanceDad = Number(document.getElementById('advanceDad').value) || 0;
+
+    const diff = Math.max(0, state.meterNow - state.meterPrev);
+    const rawGen = diff * state.rate;
+    const genCost = state.roundGen ? Math.round(rawGen) : rawGen;
+
+    const workersTotal = state.workers.reduce((sum, w) => {
+      const d = (w.days || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      return sum + d * (Number(w.wage) || 0);
+    }, 0);
+
+    const expensesTotal = state.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const remaining = state.sales - genCost - workersTotal - expensesTotal;
+    const share = remaining / 2;
+    const netAbd = share - state.advanceAbd;
+    const netDad = share - state.advanceDad;
+
+    document.getElementById('meterDiff').textContent = fmt(diff);
+    document.getElementById('genCost').textContent = fmt(genCost);
+    document.getElementById('workersTotal').textContent = fmt(workersTotal);
+    document.getElementById('expensesTotal').textContent = fmt(expensesTotal);
+    document.getElementById('remainingProfit').textContent = fmt(remaining);
+    document.getElementById('shareEach').textContent = fmt(share);
+    document.getElementById('netAbd').textContent = fmt(netAbd);
+    document.getElementById('netDad').textContent = fmt(netDad);
+
+    saveDraft();
+  }
+
+  function saveToHistory() {
+    recalc();
+    const hist = JSON.parse(localStorage.getItem(KEY_HIST) || '[]');
+    hist.unshift({
+      date: new Date().toLocaleDateString('ar-EG'),
+      sales: document.getElementById('sales').value,
+      gen: document.getElementById('genCost').textContent,
+      workers: document.getElementById('workersTotal').textContent,
+      expenses: document.getElementById('expensesTotal').textContent,
+      remaining: document.getElementById('remainingProfit').textContent,
+      netAbd: document.getElementById('netAbd').textContent,
+      netDad: document.getElementById('netDad').textContent
+    });
+    localStorage.setItem(KEY_HIST, JSON.stringify(hist.slice(0, 50)));
+    renderHistory();
+    alert('تم حفظ الأسبوع في السجل.');
+  }
+
+  function renderHistory() {
+    const hist = JSON.parse(localStorage.getItem(KEY_HIST) || '[]');
+    const body = document.getElementById('historyBody');
+    body.innerHTML = hist.map(h => `
+      <tr>
+        <td>${h.date}</td><td>${h.sales}</td><td>${h.gen}</td><td>${h.workers}</td>
+        <td>${h.expenses}</td><td>${h.remaining}</td><td>${h.netAbd}</td><td>${h.netDad}</td>
+      </tr>
+    `).join('');
+  }
+
+  function newWeek() {
+    if (!confirm('ترحيل قراءة الساعة الآن لتصبح السابقة وبدء أسبوع جديد؟')) return;
+    const nextPrev = Number(document.getElementById('meterNow').value) || 0;
+    state.meterPrev = nextPrev;
+    state.meterNow = nextPrev;
+    state.sales = 0;
+    state.expenses = [];
+    state.advanceAbd = 0;
+    state.advanceDad = 0;
+    state.workers = state.workers.map(w => ({ ...w, days: [0, 0, 0, 0, 0, 0, 0] }));
+    syncInputs();
+    renderWorkers();
+    renderExpenses();
+    recalc();
+  }
+
+  function syncInputs() {
+    document.getElementById('sales').value = state.sales;
+    document.getElementById('meterPrev').value = state.meterPrev;
+    document.getElementById('meterNow').value = state.meterNow;
+    document.getElementById('rate').value = state.rate;
+    document.getElementById('roundGen').checked = !!state.roundGen;
+    document.getElementById('advanceAbd').value = state.advanceAbd;
+    document.getElementById('advanceDad').value = state.advanceDad;
+  }
+
+  syncInputs();
+  renderWorkers();
+  renderExpenses();
+  renderHistory();
+  recalc();
+</script>
+</body>
+</html>
