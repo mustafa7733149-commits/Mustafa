@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#ec2a" />
   <title>حسابات المحل الأسبوعية</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -88,10 +88,18 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
     th { background: #f8fafc; }
+    
     @media print {
-      .actions, button, .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .card { border: 0; box-shadow: none; }
+      body { background: #fff; padding: 20px; color: #000; }
+      .actions, button, input, select, label, .no-print { display: none !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 15px !important; }
+      .summary-box { background: #f3f4f6 !important; border: 1px solid #ccc !important; padding: 15px !important; margin-bottom: 10px !important; font-size: 1.1rem !important; display: block !important; }
+      .summary-box span { display: block !important; margin-bottom: 8px !important; border-bottom: 1px solid #e5e7eb !important; padding-bottom: 6px !important; }
+      .summary-box span strong { float: left !important; }
+      .partners-grid { display: block !important; }
+      .partner-card { border: 1px solid #ccc !important; background: #fff !important; margin-bottom: 10px !important; page-break-inside: avoid; }
+      .partner-card h3 { margin-top: 0 !important; border-bottom: 1px solid #ccc !important; padding-bottom: 5px !important; }
+      .worker-row, .kpi-grid { display: none !important; }
     }
   </style>
 </head>
